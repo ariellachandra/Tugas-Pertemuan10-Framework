@@ -49,8 +49,8 @@ Route::get ('/products/create', [ProductController::class, 'create'])->name("pro
 Route::post('/products', [ProductController::class, 'store'])->name("product-store");
 Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name("product-edit");
 Route::put('/products/{id}', [ProductController::class, 'update'])->name("product-update");
-Route::delete('/products/{id}', [ProductController::class, 'destroy']);
-Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name("product-delete");
+Route::get('/products/{id}', [ProductController::class, 'show'])->name("product-detail");
 
 require __DIR__.'/auth.php';
 
