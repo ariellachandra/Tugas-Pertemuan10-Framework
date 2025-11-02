@@ -51,6 +51,9 @@ Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name("pro
 Route::put('/products/{id}', [ProductController::class, 'update'])->name("product-update");
 Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name("product-delete");
 Route::get('/products/{id}', [ProductController::class, 'show'])->name("product-detail");
+Route::get('/products/export/excel', [ProductController::class, 'exportExcel'])->name('product-export-excel');
+Route::get('/products/export/pdf', [ProductController::class, 'exportPdf'])->name('product-export-pdf');
+Route::get('/products/export/jpg', [ProductController::class, 'exportJpg'])->name('product-export-jpg');
 
 require __DIR__.'/auth.php';
 

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
+use App\Exports\ProductsExport;
+use Spatie\Browsershot\Browsershot;
 
 class ProductController extends Controller
 {
@@ -16,38 +19,35 @@ class ProductController extends Controller
         $query = Product::query();
         // Cek apakah ada parameter 'search' di request
         if ($request->has('search') && $request->search != '') {
-        // Melakukan pencarian berdasarkan nama produk atau informasi
+            // Melakukan pencarian berdasarkan nama produk atau informasi
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-               $q->where('product_name', 'like', '%' . $search . '%')
-                 ->orWhere('unit', 'like', '%' . $search . '%')
-                 ->orWhere('type', 'like', '%' . $search . '%')
-                 ->orWhere('information', 'like', '%' . $search . '%')
-                 ->orWhere('producer', 'like', '%' . $search . '%');
+                $q->where('product_name', 'like', '%' . $search . '%')
+                    ->orWhere('unit', 'like', '%' . $search . '%')
+                    ->orWhere('type', 'like', '%' . $search . '%')
+                    ->orWhere('information', 'like', '%' . $search . '%')
+                    ->orWhere('producer', 'like', '%' . $search . '%');
             });
         }
 
-            $sortBy = $request->get('sort_by', 'id');
-            $sortOrder = $request->get('sort_order', 'asc');
+        $sortBy = $request->get('sort_by', 'id');
+        $sortOrder = $request->get('sort_order', 'asc');
 
-            $allowedSorts = ['id', 'product_name', 'unit', 'type', 'information', 'qty', 'producer'];
-            if (!in_array($sortBy, $allowedSorts)) {
-                $sortBy = 'id';
-            }
+        $allowedSorts = ['id', 'product_name', 'unit', 'type', 'information', 'qty', 'producer'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
 
-            $query->orderBy($sortBy, $sortOrder);
+        $query->orderBy($sortBy, $sortOrder);
 
-            $data = $query->paginate(2)->appends($request->query());
+        $data = $query->paginate(2)->appends($request->query());
         return view("masterdata.product-master.index-product", compact('data'));
-    
+
         // // $data = Product::all();
         // $data = Product::paginate(2);
         // return view("masterdata.product-master.index-product", compact('data'));
         // //return view('layouts-percobaan.app');
     }
-
-
-
 
     /**
      * Show the form for creating a new resource.
@@ -169,4 +169,49 @@ class ProductController extends Controller
         // return redirect()->back()->with('error', 'Product not found!');
 
     }
+
+    public function exportExcel()
+    {
+        return Excel::download(new ProductsExport, 'products.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $products = Product::all();
+
+        $firstDate = Product::min('created_at');
+        $lastDate = Product::max('created_at');
+
+        $periode = "Periode: " . date('d M Y', strtotime($firstDate)) . " s/d " . date('d M Y', strtotime($lastDate));
+
+        $html = view('exports.product-pdf', compact('products', 'periode'))->render();
+
+        $pdfPath = public_path('exports/products.pdf');
+        Browsershot::html($html)
+            ->format('A4')
+            ->margins(10, 10, 10, 10)
+            ->save($pdfPath);
+
+        return response()->download($pdfPath);
+    }
+
+    public function exportJpg()
+    {
+        $products = Product::all();
+
+        $firstDate = Product::min('created_at');
+        $lastDate = Product::max('created_at');
+
+        $periode = "Periode: " . date('d M Y', strtotime($firstDate)) . " s/d " . date('d M Y', strtotime($lastDate));
+
+        $html = view('exports.product-pdf', compact('products', 'periode'))->render();
+
+        $jpgPath = public_path('exports/products.jpg');
+        Browsershot::html($html)
+            ->windowSize(1200, 1600)
+            ->save($jpgPath);
+
+        return response()->download($jpgPath);
+    }
+
 }

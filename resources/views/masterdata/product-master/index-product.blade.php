@@ -29,47 +29,66 @@
                 </button>
             </a>
 
+            <a href="{{ route('product-export-excel')}}">
+                <button class="px-6 py-4 text-white bg-green-500 border border-green-500 rounded-lg shadow-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500">
+                    Export to Excel
+                </button>
+            </a>
+
+            <a href="{{ route('product-export-pdf')}}">
+                <button class="px-6 py-4 text-white bg-green-500 border border-green-500 rounded-lg shadow-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500">
+                    Export to PDF
+                </button>
+            </a>
+
+            <a href="{{ route('product-export-jpg')}}">
+                <button class="px-6 py-4 text-white bg-green-500 border border-green-500 rounded-lg shadow-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500">
+                    Export to JPG
+                </button>
+            </a>
+            
+
             <table class="min-w-full border border-collapse border-gray-200">
                 <thead>
                     @php
-                        $currentSortBy = request('sort_by', 'id');
-                        $currentSortOrder = request('sort_order', 'asc');
+                    $currentSortBy = request('sort_by', 'id');
+                    $currentSortOrder = request('sort_order', 'asc');
                     @endphp
                     <tr class="bg-gray-100">
                         <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">ID</th>
                         @foreach ([
-                                    'product_name' => 'Product Name',
-                                    'unit' => 'Unit',
-                                    'type' => 'Type',
-                                    'information' => 'Information',
-                                    'qty' => 'Qty',
-                                    'producer' => 'Producer'
-                                ] as $column => $label)
-                                    <th class="px-4 py-2 text-left border border-gray-200">
-                                        <a href="{{ route('product-index', array_merge(request()->query(), [
+                        'product_name' => 'Product Name',
+                        'unit' => 'Unit',
+                        'type' => 'Type',
+                        'information' => 'Information',
+                        'qty' => 'Qty',
+                        'producer' => 'Producer'
+                        ] as $column => $label)
+                        <th class="px-4 py-2 text-left border border-gray-200">
+                            <a href="{{ route('product-index', array_merge(request()->query(), [
                                             'sort_by' => $column,
                                             'sort_order' => ($currentSortBy === $column && $currentSortOrder === 'asc') ? 'desc' : 'asc'
                                         ])) }}" class="flex items-center gap-1 hover:text-green-600">
-                                            <span>{{ $label }}</span>
-                                            <span class="text-xs">
-                                                @if($currentSortBy === $column)
-                                                    @if($currentSortOrder === 'asc')
-                                                        <b class="text-green-600">▲</b> ▼
-                                                    @else
-                                                        ▲ <b class="text-green-600">▼</b>
-                                                    @endif
-                                                @else
-                                                    ▲▼
-                                                @endif
-                                            </span>
-                                        </a>
-                                    </th>
-                                @endforeach
+                                <span>{{ $label }}</span>
+                                <span class="text-xs">
+                                    @if($currentSortBy === $column)
+                                    @if($currentSortOrder === 'asc')
+                                    <b class="text-green-600">▲</b> ▼
+                                    @else
+                                    ▲ <b class="text-green-600">▼</b>
+                                    @endif
+                                    @else
+                                    ▲▼
+                                    @endif
+                                </span>
+                            </a>
+                        </th>
+                        @endforeach
                         <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">Aksi</th>
                     </tr>
                 </thead>
-                        <!-- Tambahkan baris lainnya sesuai kebutuhan -->
-                        <!-- <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">ID</th>
+                <!-- Tambahkan baris lainnya sesuai kebutuhan -->
+                <!-- <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">ID</th>
                         <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">Product Name</th>
                         <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">Unit</th>
                         <th class="px-4 py-2 text-left text-gray-600 border border-gray-200">Type</th>
